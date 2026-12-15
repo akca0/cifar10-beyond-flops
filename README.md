@@ -170,6 +170,8 @@ cd paper
 tectonic -X compile main.tex      # or upload the paper/ folder to Overleaf
 ```
 
+The paper uses `fontspec`, so on Overleaf set the compiler to XeLaTeX.
+
 After re-running `analyze.py`, copy `figures/fig1_*.png`, `fig2_*.png` and `fig3_*.png` into `paper/figures/`.
 
 ## Hardware & software
