@@ -84,7 +84,8 @@ classifiers on CIFAR-10 under one shared recipe and measure, for every run, **pe
 ## Results
 
 **Full training set (50k images), mean ± std over 5 seeds.** Energy is GPU energy from the hardware
-counter; throughput and inference energy at batch 512, latency (median) at batch 1.
+counter; throughput and inference energy at batch 512, latency (median) at batch 1. Memory is in binary
+units (1 MB = 2<sup>20</sup> bytes).
 
 | Model | Accuracy (%) | Train time (s) | Train energy (kJ) | Peak VRAM train / infer (MB) | Throughput (img/s) | Infer energy (mJ/img) | Latency (ms) |
 |---|---:|---:|---:|---:|---:|---:|---:|
