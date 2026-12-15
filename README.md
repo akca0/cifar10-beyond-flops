@@ -277,21 +277,6 @@ After re-running `analyze.py`, copy `figures/fig1_*.png`, `fig2_*.png` and `fig3
 - Tune the recipe per model and check whether the cost comparison stays the same.
 - Extend the study to larger datasets (e.g. ImageNet subsets) and transformer-based vision models.
 
-## Citation / paper
-
-The full paper is [`paper/main.pdf`](paper/main.pdf). If you use this code or data, please cite it:
-
-```bibtex
-@misc{beyondflops2026,
-  title  = {Beyond {FLOPs}: An Experimental Time--Space--Energy--Performance Analysis
-            of Deep Image Classifiers on {CIFAR-10}},
-  author = {Ak{\c{c}}a, Muhammed Enes and Y{\i}ld{\i}r{\i}m, {\.I}dris Salih and {\"O}zt{\"u}rk, Ya{\u{g}}mur},
-  year   = {2026},
-  note   = {CSE303 Algorithm Analysis course project, Istanbul Health and Technology University},
-  url    = {https://github.com/akca0/cifar10-beyond-flops}
-}
-```
-
 ## Authors
 
 Department of Computer Engineering, Istanbul Health and Technology University, Istanbul, Turkey
