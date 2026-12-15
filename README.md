@@ -18,7 +18,7 @@ classifiers on CIFAR-10 under one shared recipe and measure, for every run, **pe
 
 <p align="center">
   <a href="figures/fig1_accuracy_vs_energy.png"><img src="figures/fig1_accuracy_vs_energy.png" alt="Accuracy vs. energy: accuracy vs. training energy with the Pareto front" width="520"></a><br>
-  <sub><b>Accuracy vs. energy.</b> MediumCNN forms most of the Pareto front; only full-data ResNet-18 extends it (paper Fig. 3).</sub>
+  <sub><b>Accuracy vs. energy.</b> MediumCNN forms most of the Pareto front; full-data ResNet-18 extends it at the top (paper Fig. 3).</sub>
 </p>
 
 <table>
