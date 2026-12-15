@@ -113,25 +113,14 @@ paper/      LaTeX source, figures and the compiled PDF
 
 ## Installation
 
-Requirements: an NVIDIA GPU with a recent driver and Python 3.12. Our run used Windows 11; the code
-should also run on Linux, but we did not test it there.
-
-Windows (PowerShell):
+Requirements: Windows 11, an NVIDIA GPU with a recent driver and Python 3.12 (the setup we used and
+tested). In PowerShell, from the project folder:
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 python src/check_env.py           # checks PyTorch, CUDA and the GPU
-```
-
-Linux:
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-python src/check_env.py
 ```
 
 If PowerShell refuses to run `Activate.ps1`, run
@@ -149,21 +138,21 @@ Hugging Face copy `uoft-cs/cifar10`, falling back to the official torchvision so
 and rewrites the tables in `results/` and the figures in `figures/`; the output is identical to the
 files in the repository.
 
-```bash
+```powershell
 python src/analyze.py
 ```
 
 **2. Quick test (about 2 minutes, plus the one-time CIFAR-10 download).** Trains 4 small models for
 one epoch to check that the setup works.
 
-```bash
+```powershell
 python src/run_all.py --trial --out-dir my_results
 ```
 
 **3. Full experiment (100 runs, 3 h 38 min on our RTX 4060 Laptop).** Writes to a new folder so that
 our data stays untouched, then analyses it.
 
-```bash
+```powershell
 python src/run_all.py --out-dir my_results
 python src/analyze.py --results-dir my_results    # tables in my_results/, figures in my_results/figures/
 ```
@@ -176,7 +165,7 @@ vendor's "Performance" mode, maximum fan speed and a cooling pad.
 
 To rebuild the paper:
 
-```bash
+```powershell
 cd paper
 tectonic -X compile main.tex      # or upload the paper/ folder to Overleaf
 ```
