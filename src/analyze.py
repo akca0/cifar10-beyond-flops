@@ -1,7 +1,8 @@
 """Analysis of the main experiment (results/experiments.csv) -> tables + figures.
 
 Run (from the project folder):
-    .venv\\Scripts\\python.exe src\\analyze.py
+    .venv\\Scripts\\python.exe src\\analyze.py                          # our run: results/ -> figures/
+    .venv\\Scripts\\python.exe src\\analyze.py --results-dir my_results # your run: figures go to my_results/figures/
 
 Outputs:
   results/summary.csv            mean and std over the 5 seeds for every (model, data fraction)
@@ -11,6 +12,9 @@ Outputs:
   results/energy_methods.csv     comparison of the 3 energy measurement methods
   figures/fig1..fig6_*.png       paper figures
 """
+import argparse
+from pathlib import Path
+
 import matplotlib
 
 matplotlib.use("Agg")
@@ -348,6 +352,17 @@ def fig_energy_methods(e):
 
 
 def main():
+    global RES, FIG
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--results-dir", help="folder with experiments.csv (default: results/)")
+    ap.add_argument("--figures-dir", help="where to save figures (default: figures/, or <results-dir>/figures)")
+    args = ap.parse_args()
+    if args.results_dir:
+        RES = Path(args.results_dir) if Path(args.results_dir).is_absolute() else PROJECT_ROOT / args.results_dir
+        FIG = RES / "figures"
+    if args.figures_dir:
+        FIG = Path(args.figures_dir) if Path(args.figures_dir).is_absolute() else PROJECT_ROOT / args.figures_dir
+
     d = load()
     assert d.groupby(["model", "fraction"], observed=True).size().eq(5).all(), "every combination must have 5 seeds"
     s = summarize(d)
@@ -367,7 +382,7 @@ def main():
     e = energy_methods(d)
     e.to_csv(RES / "energy_methods.csv", index=False)
 
-    FIG.mkdir(exist_ok=True)
+    FIG.mkdir(parents=True, exist_ok=True)
     fig_acc_vs_energy(s)
     fig_scaling(s, fit)
     fig_theory_vs_measured(s)

@@ -142,16 +142,21 @@ Hugging Face copy `uoft-cs/cifar10`, falling back to the official torchvision so
 
 ## Reproducing the results
 
+`results/` holds our published run. To run the experiment yourself, write to a new folder so that our
+data stays untouched:
+
 ```bash
-python src/run_all.py --trial     # 1–2 minute smoke test (separate output files)
-python src/run_all.py             # main experiment: 100 runs, 3 h 38 min on our RTX 4060 Laptop
-python src/analyze.py             # tables in results/, figures in figures/
+python src/run_all.py --trial --out-dir my_results   # 1–2 minute smoke test
+python src/run_all.py --out-dir my_results           # 100 runs, 3 h 38 min on our RTX 4060 Laptop
+python src/analyze.py --results-dir my_results       # tables in my_results/, figures in my_results/figures/
+python src/analyze.py                                # rebuilds our tables and figures from results/
 ```
 
-`run_all.py` appends each finished run to `results/experiments.csv` and skips completed runs when
-restarted, so it can be interrupted and resumed. It also prevents Windows from sleeping and checks
-at start-up that the GPU is not power-capped. Absolute numbers depend on the hardware and on laptop
-power settings; the main run used the vendor's "Performance" mode, maximum fan speed and a cooling pad.
+`run_all.py` appends each finished run to `<out-dir>/experiments.csv` and skips completed runs when
+restarted, so it can be interrupted and resumed; if every run is already done it stops without
+changing anything. It also prevents Windows from sleeping and checks at start-up that the GPU is not
+power-capped. Absolute numbers depend on the hardware and on laptop power settings; our run used the
+vendor's "Performance" mode, maximum fan speed and a cooling pad.
 
 To rebuild the paper:
 

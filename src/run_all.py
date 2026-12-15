@@ -3,13 +3,17 @@
     5 models x 4 data sizes x 5 seeds = 100 experiments
 
 Run (from the project folder):
-    .venv\\Scripts\\python.exe src\\run_all.py            # main experiment (~4-6 hours)
-    .venv\\Scripts\\python.exe src\\run_all.py --trial    # 1-2 minute trial run
+    .venv\\Scripts\\python.exe src\\run_all.py --out-dir my_results   # your own run (~3.5-4 hours)
+    .venv\\Scripts\\python.exe src\\run_all.py --trial                # 1-2 minute trial run
+    .venv\\Scripts\\python.exe src\\run_all.py                        # writes to results/ (our run)
 
 Features:
-- Every result is appended to results/experiments.csv as soon as the experiment
+- Every result is appended to <out-dir>/experiments.csv as soon as the experiment
   finishes. If the script stops (power cut, error, Ctrl+C), running it again
   RESUMES where it left off.
+- If every experiment in <out-dir> is already done, the script stops at once and
+  changes nothing there (so our published results/ folder stays untouched).
+  system_info.json is written only when a run starts from scratch.
 - Seeds are the outer loop: first the 20 experiments of seed 0, then seed 1, ...
   Even if the night is cut short, the completed seeds are usable.
 - Within each seed the experiment order is random (shuffled with a fixed seed),
@@ -29,6 +33,7 @@ import sys
 import time
 import traceback
 from datetime import datetime, timedelta
+from pathlib import Path
 
 import pandas as pd
 import pynvml
@@ -115,18 +120,34 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--trial", action="store_true", help="1-2 minute trial run (writes to separate files)")
     ap.add_argument("--skip-power-check", action="store_true", help="skip the GPU power check")
+    ap.add_argument("--out-dir", default=str(RESULTS),
+                    help="folder for the results (default: results/, which holds our published run)")
     args = ap.parse_args()
 
+    out_dir = Path(args.out_dir)
+    if not out_dir.is_absolute():
+        out_dir = PROJECT_ROOT / out_dir
     if args.trial:
         recipe = dataclasses.replace(RECIPE, epochs=1)
         plan = build_plan(("MLP", "SmallCNN"), (0.10, 0.25), (0,))
-        out_csv, log_file = RESULTS / "trial_experiments.csv", RESULTS / "trial_log.txt"
-        info_file = RESULTS / "trial_system_info.json"  # never overwrite the main run's system info
+        out_csv, log_file = out_dir / "trial_experiments.csv", out_dir / "trial_log.txt"
+        info_file = out_dir / "trial_system_info.json"  # never overwrite the main run's system info
     else:
         recipe = RECIPE
         plan = build_plan(tuple(MODELS), FRACTIONS, SEEDS)
-        out_csv, log_file = RESULTS / "experiments.csv", RESULTS / "run_log.txt"
-        info_file = RESULTS / "system_info.json"
+        out_csv, log_file = out_dir / "experiments.csv", out_dir / "run_log.txt"
+        info_file = out_dir / "system_info.json"
+
+    # Check what is already done BEFORE writing anything, so a finished run is never modified.
+    done = set()
+    if out_csv.exists():
+        prev = pd.read_csv(out_csv)
+        done = {(r.model, float(r.fraction), int(r.seed)) for r in prev.itertuples()}
+    todo = [e for e in plan if (e[0], float(e[1]), e[2]) not in done]
+    if not todo:
+        print(f"All {len(plan)} experiments in {out_csv} are already done; nothing was changed.\n"
+              f"To run the experiment yourself, use a new folder, e.g.: python src/run_all.py --out-dir my_results")
+        return
 
     def log(msg: str):
         line = f"[{datetime.now():%H:%M:%S}] {msg}"
@@ -134,12 +155,13 @@ def main():
         with open(log_file, "a", encoding="utf-8") as f:
             f.write(line + "\n")
 
-    RESULTS.mkdir(exist_ok=True)
+    out_dir.mkdir(parents=True, exist_ok=True)
     log("=" * 70)
     log(f"Started. Recipe: {recipe}")
 
     info = system_info()
-    info_file.write_text(json.dumps(info, indent=2, ensure_ascii=False), encoding="utf-8")
+    if not done:  # fresh run: record the hardware; when resuming, keep the file from the start
+        info_file.write_text(json.dumps(info, indent=2, ensure_ascii=False), encoding="utf-8")
     log(f"System: {info['gpu']} | {info['cpu']} | {info['os']}")
 
     if not args.skip_power_check:
@@ -153,11 +175,6 @@ def main():
             log("!" * 70)
             sys.exit(2)
 
-    done = set()
-    if out_csv.exists():
-        prev = pd.read_csv(out_csv)
-        done = {(r.model, float(r.fraction), int(r.seed)) for r in prev.itertuples()}
-    todo = [e for e in plan if (e[0], float(e[1]), e[2]) not in done]
     log(f"Plan: {len(plan)} experiments | completed: {len(plan) - len(todo)} | remaining: {len(todo)}")
 
     prevent_sleep(True)
