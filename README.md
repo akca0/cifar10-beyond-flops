@@ -28,8 +28,8 @@ classifiers on CIFAR-10 under one shared recipe and measure, for every run, **pe
       <sub><b>Scaling analysis.</b> Time and energy grow about linearly with n, GPU memory stays nearly constant, accuracy shows diminishing returns (Fig. 1).</sub>
     </td>
     <td align="center" width="50%">
-      <a href="figures/fig3_theory_vs_measured.png"><img src="figures/fig3_theory_vs_measured.png" alt="Theoretical vs. measured: FLOPs vs. inference time, and achieved training TFLOP/s" width="100%"></a><br>
-      <sub><b>Theoretical vs. measured.</b> Time is not proportional to FLOPs: achieved throughput differs 27× between models (Fig. 2).</sub>
+      <a href="figures/fig3_theory_vs_measured.png"><img src="figures/fig3_theory_vs_measured.png" alt="Theoretical vs. measured: FLOPs vs. inference time, and estimated training TFLOP/s" width="100%"></a><br>
+      <sub><b>Theoretical vs. measured.</b> Time is not proportional to FLOPs: the estimated throughput differs 27× between models (Fig. 2).</sub>
     </td>
   </tr>
 </table>
@@ -38,9 +38,9 @@ classifiers on CIFAR-10 under one shared recipe and measure, for every run, **pe
 
 ## Key findings
 
-- **Within a model, theory holds:** training time and energy grow about linearly with data size
+- **Within a model, results agree with theory:** training time and energy grow about linearly with data size
   (k = 0.96–1.01), and peak GPU memory stays nearly constant.
-- **Across models, FLOPs mislead:** MobileNetV2 needs 6.3× fewer FLOPs than ResNet-18 but trains
+- **Across models, FLOPs alone do not explain the cost:** MobileNetV2 needs 6.3× fewer FLOPs than ResNet-18 but trains
   1.4× slower and uses 1.47× more energy and 2.6× more training VRAM.
 - **Parameter count is a weak proxy:** its rank correlation with time, energy and VRAM is only
   ρ = 0.6 (FLOPs: 0.9).
@@ -61,7 +61,7 @@ classifiers on CIFAR-10 under one shared recipe and measure, for every run, **pe
 - **Design:** 5 models × 4 data sizes × 5 seeds = 100 runs, one shared recipe (30 epochs, batch 128,
   SGD + Nesterov, cosine schedule, bfloat16 mixed precision), not tuned per model.
 - **Measurements:** training and inference time, peak RAM and VRAM, GPU energy from the NVML
-  hardware counter (cross-checked with 10 Hz power sampling and CodeCarbon).
+  hardware counter (compared with 10 Hz power sampling and CodeCarbon).
 
 ## Results
 
@@ -113,7 +113,8 @@ paper/      LaTeX source, figures and the compiled PDF
 
 ## Installation
 
-Requirements: Windows or Linux, an NVIDIA GPU with a recent driver, Python 3.12.
+Requirements: an NVIDIA GPU with a recent driver and Python 3.12. Our run used Windows 11; the code
+should also run on Linux, but we did not test it there.
 
 Windows (PowerShell):
 
@@ -142,14 +143,29 @@ Hugging Face copy `uoft-cs/cifar10`, falling back to the official torchvision so
 
 ## Reproducing the results
 
-`results/` holds our published run. To run the experiment yourself, write to a new folder so that our
-data stays untouched:
+`results/` holds our published run. There are three ways to use the code:
+
+**1. Rebuild our tables and figures (a few seconds, no training).** Reads `results/experiments.csv`
+and rewrites the tables in `results/` and the figures in `figures/`; the output is identical to the
+files in the repository.
 
 ```bash
-python src/run_all.py --trial --out-dir my_results   # 1–2 minute smoke test
-python src/run_all.py --out-dir my_results           # 100 runs, 3 h 38 min on our RTX 4060 Laptop
-python src/analyze.py --results-dir my_results       # tables in my_results/, figures in my_results/figures/
-python src/analyze.py                                # rebuilds our tables and figures from results/
+python src/analyze.py
+```
+
+**2. Quick test (about 2 minutes, plus the one-time CIFAR-10 download).** Trains 4 small models for
+one epoch to check that the setup works.
+
+```bash
+python src/run_all.py --trial --out-dir my_results
+```
+
+**3. Full experiment (100 runs, 3 h 38 min on our RTX 4060 Laptop).** Writes to a new folder so that
+our data stays untouched, then analyses it.
+
+```bash
+python src/run_all.py --out-dir my_results
+python src/analyze.py --results-dir my_results    # tables in my_results/, figures in my_results/figures/
 ```
 
 `run_all.py` appends each finished run to `<out-dir>/experiments.csv` and skips completed runs when

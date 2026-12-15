@@ -26,3 +26,6 @@ CSE303_BYM303_MEK351_*.pdf
 
 # Outputs of the trial run (python src/run_all.py --trial)
 results/trial_*
+
+# Results of your own runs (python src/run_all.py --out-dir my_results)
+my_results/
