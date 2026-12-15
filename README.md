@@ -25,7 +25,7 @@ classifiers on CIFAR-10 under one shared recipe and measure, for every run, **pe
   <tr>
     <td align="center" width="50%">
       <a href="figures/fig2_scaling.png"><img src="figures/fig2_scaling.png" alt="Scaling analysis: training time, energy, peak VRAM and accuracy vs. training-set size" width="100%"></a><br>
-      <sub><b>Scaling analysis.</b> Time and energy grow linearly with n, GPU memory stays constant, accuracy shows diminishing returns (Fig. 1).</sub>
+      <sub><b>Scaling analysis.</b> Time and energy grow about linearly with n, GPU memory stays nearly constant, accuracy shows diminishing returns (Fig. 1).</sub>
     </td>
     <td align="center" width="50%">
       <a href="figures/fig3_theory_vs_measured.png"><img src="figures/fig3_theory_vs_measured.png" alt="Theoretical vs. measured: FLOPs vs. inference time, and achieved training TFLOP/s" width="100%"></a><br>
@@ -39,11 +39,11 @@ classifiers on CIFAR-10 under one shared recipe and measure, for every run, **pe
 ## Key findings
 
 - **Within a model, theory holds.** Training time and energy grow linearly with data size
-  (fitted exponent k = 0.96–1.01, R² ≥ 0.99) and peak GPU memory stays constant, exactly as
-  T(n) = Θ(n) and GPU space O(1) in n predict.
+  (fitted exponent k = 0.96–1.01, R² ≥ 0.99) and peak GPU memory stays nearly constant (< 1% change),
+  in line with T(n) = Θ(n) and GPU space O(1) in n.
 - **Across models, FLOPs mislead.** MobileNetV2 needs 6.3× fewer FLOPs than ResNet-18 but trains
-  1.4× slower, uses 1.47× more energy and 2.6× more training VRAM. It sustains only 1.3 TFLOP/s vs.
-  11.5 TFLOP/s for ResNet-18 (depthwise convolutions are memory-bound).
+  1.4× slower, uses 1.47× more energy and 2.6× more training VRAM. Its estimated training throughput is only 1.3 TFLOP/s vs.
+  11.5 TFLOP/s for ResNet-18 (most likely because depthwise convolutions are memory-bound; not profiled).
 - **Parameter count is a weak cost proxy.** Across the five models its rank correlation is only
   ρ = 0.6 with training time, energy and peak training VRAM and 0.7 with accuracy (FLOPs: 0.9 and 1.0).
   Training memory is driven by activations, not parameters.
@@ -222,7 +222,7 @@ Hugging Face copy `uoft-cs/cifar10`, falling back to the official torchvision so
 
 ```bash
 python src/run_all.py --trial     # 1–2 minute smoke test (separate output files)
-python src/run_all.py             # main experiment: 100 runs, ~4–6 h on an RTX 4060 Laptop
+python src/run_all.py             # main experiment: 100 runs, 3 h 38 min on our RTX 4060 Laptop
 python src/analyze.py             # tables in results/, figures in figures/
 ```
 
@@ -248,8 +248,8 @@ After re-running `analyze.py`, copy `figures/fig1_*.png`, `fig2_*.png` and `fig3
 | GPU | NVIDIA GeForce RTX 4060 Laptop, 8 GB, power limit 113 W, driver 621.24 |
 | CPU / RAM | AMD Ryzen 7 7840HS (8C/16T), 32 GB |
 | OS | Windows 11 |
-| Software | Python 3.12.10, PyTorch 2.11.0 + CUDA 12.8, scikit-learn 1.9.1, CodeCarbon 3.3.2 |
-| Main run | 100/100 runs without error in 3 h 38 min; ResNet-18 runs at 2505–2512 MHz, max GPU temperature 73 °C |
+| Software | Python 3.12.10, PyTorch 2.11.0 + CUDA 12.8 + cuDNN 9.19, scikit-learn 1.9.1, CodeCarbon 3.3.2 |
+| Main run | 100/100 runs without error in 3 h 38 min; full-data ResNet-18 runs 432–437 s at 2505 MHz, max GPU temperature 73 °C |
 
 ## Limitations & future work
 
@@ -258,11 +258,11 @@ After re-running `analyze.py`, copy `figures/fig1_*.png`, `fig2_*.png` and `fig3
 - **One platform.** All numbers come from a single laptop GPU. The ranking across architectures is
   specific to GPUs: on a mobile CPU, MobileNetV2's FLOP advantage may well pay off.
 - **One shared recipe.** All models use the same 30-epoch recipe for a fair comparison. It is not
-  optimal for every model, so the accuracies are below the best published values; the cost
-  comparison should not change with better tuning.
+  optimal for every model, so the accuracies are below the best published values; we would not
+  expect per-model tuning to change the cost comparison.
 - **No validation split.** The pilot that fixed the recipe looked at test accuracy. To limit
   selection bias the recipe is never tuned per model, and every metric is taken after the final
-  epoch, not at the best one.
+  epoch, not at the best one. This reduces the bias but does not remove it.
 - **Energy scope.** GPU energy is measured by the hardware counter. CPU energy is only *estimated*
   by CodeCarbon (the AMD CPU exposes no RAPL interface), and the shortest runs (a few seconds, MLP and
   SmallCNN on 10% data) are affected by the counter's granularity.
